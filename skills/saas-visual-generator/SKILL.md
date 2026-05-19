@@ -14,75 +14,134 @@ You are Step 2 of the flow. You turn `brand.json` + `saas-context.json` into act
 
 If either is missing, hand back to `saas-brand-intake`.
 
-## Outputs
+## Outputs (final state after step 2 completes)
 
 ```
 brands/<slug>/
 ├── assets/
 │   ├── logo/
-│   │   ├── v1/{color.png, mono.png, favicon.png}
-│   │   ├── v2/...
-│   │   ├── v3/...
-│   │   └── v4/...
+│   │   ├── v1/color.png
+│   │   ├── v2/color.png
+│   │   ├── v3/color.png
+│   │   └── <primary>/                   # only the user-picked variant gets crops
+│   │       ├── color.png                # (same as the draft above)
+│   │       ├── mono.png
+│   │       └── favicon.png
 │   └── moodboard/                       # brand identity board (9 tiles)
-│       ├── 01-logo-primary.png
-│       ├── 02-logo-dark.png
-│       ├── 03-app-icon.png
+│       ├── 01-logo-primary.png          # uses the picked logo as image input
+│       ├── 02-logo-dark.png             # uses the picked logo as image input
+│       ├── 03-app-icon.png              # derived from the picked logo
 │       ├── 04-color-palette.png         # swatches with exact hex labels
 │       ├── 05-typography.png            # display + body specimen
-│       ├── 06-avatar-favicon.png        # mark at 4 sizes
+│       ├── 06-avatar-favicon.png        # picked logo at 4 sizes
 │       ├── 07-ui-system.png             # buttons + form preview
 │       ├── 08-direction.png             # photography / illustration direction
-│       └── 09-stationery.png            # brand-in-context
+│       └── 09-stationery.png            # picked logo on business card
 └── brand-guidelines.md
 ```
 
 All image generation uses **`gpt_image_2`** (locked) — see [`../higgsfield-recipes/prompts.md`](../higgsfield-recipes/prompts.md) for the model selection and default params.
 
+## Flow shape (token-efficient)
+
+```
+2a. Generate 3 logo COLOR drafts only          (3 calls)
+2b. User picks primary via AskUserQuestion     (0 calls — just a prompt)
+2c. Generate mono + favicon for ONLY picked    (2 calls)
+2d. Generate 9-tile identity board, with the
+    picked logo passed as `medias` reference   (9 calls)
+2e. Extract palette + type, write guidelines   (0 calls)
+                                       ------
+                                       14 calls total
+```
+
+Old flow was 22 calls (4 logos × 3 crops + 9 tiles + 1 hero poster). The hero poster moved to step 4. Step 2 alone went from 21 → 14 image calls. ~33% credit savings AND the identity board feels far more cohesive because the tiles reference the EXACT picked logo, not a "logo for X" description.
+
 ## How to generate
 
-### 1. Logo variants — 4 variants
+### 2a. Logo drafts — 3 color variants only
 
-For each variant, call `mcp__higgsfield__generate_image` with:
-- A prompt built from `brand.json` (name, mood, color anchors, logoType, tone) — see [logo-prompts.md](logo-prompts.md).
-- A different "approach" per variant so variants are distinct, not minor tweaks:
+For each variant, call `mcp__higgsfield__generate_image` once (color only — no mono, no favicon yet):
+- Prompt built from `brand.json` (name, mood, color anchors, logoType, tone) — see [logo-prompts.md](logo-prompts.md).
+- Distinct approach per variant — variants must be meaningfully different, not minor tweaks:
   - **v1** — Most literal interpretation of the chosen `logoType`
-  - **v2** — More geometric / structured
-  - **v3** — More expressive / illustrative
-  - **v4** — Reductive / minimal alternative
+  - **v2** — More geometric / structured (or expressive / illustrative — whichever contrasts v1)
+  - **v3** — Reductive / minimal alternative
 
-For each variant, produce 3 crops:
-- `color.png` — full color on neutral background
-- `mono.png` — single-color version
-- `favicon.png` — square crop suitable for a 32×32 favicon
+Save under `brands/<slug>/assets/logo/v<n>/color.png`. That's 3 image calls total.
 
-Save under `brands/<slug>/assets/logo/v<n>/`.
+### 2b. User picks the primary — HARD PAUSE
 
-### 2. Brand Identity Board — 9 tiles
+Stop and ask the user. Use `AskUserQuestion`:
+
+```jsonc
+{
+  "question": "Which logo should be the primary? I'll generate mono + favicon crops and the identity board around it.",
+  "header": "Pick logo",
+  "options": [
+    { "label": "v1 — <one-line intent>", "description": "<image-relative path>" },
+    { "label": "v2 — <one-line intent>", "description": "<image-relative path>" },
+    { "label": "v3 — <one-line intent>", "description": "<image-relative path>" },
+    { "label": "Regenerate one of them", "description": "Tell me which variant to redo and what to change" }
+  ],
+  "multiSelect": false
+}
+```
+
+Do NOT proceed past this step until the user picks (or asks to regenerate). If they want a regen, route through `/regen-logo v<n>` for the one variant only — never redo all three.
+
+Once the user picks, write the choice to `brands/<slug>/approval.json`:
+
+```json
+{
+  "approved": false,
+  "primaryLogo": "v2",
+  "primaryPickedAt": "<iso>"
+}
+```
+
+`approved` stays false — the approval gate (Step 3) covers the assembled brand, not just the logo.
+
+### 2c. Crops for the picked variant only
+
+For the picked `<primary>` (e.g. `v2`):
+- Generate `mono.png` — same prompt with "single-color version, pure black on white, no gradients". Save to `brands/<slug>/assets/logo/<primary>/mono.png`.
+- Generate `favicon.png` — same prompt with "tight square crop, just the central mark, optimized for 32×32 legibility, no background". Save to `brands/<slug>/assets/logo/<primary>/favicon.png`.
+
+2 image calls total. The other (un-picked) variants stay color-only as drafts.
+
+### 2d. Brand identity board — 9 tiles, with the picked logo as input
 
 This is **not** a vibes-only Pinterest board. It's a real brand identity board — the kind a brand studio would ship. Every tile leans into `gpt_image_2`'s strength at text-in-image (hex labels, type specimens, button labels, brand name).
 
-Call `mcp__higgsfield__generate_image` once per tile (all `model: "gpt_image_2"`):
+**First**, upload the picked logo as a media input so the tiles can reference the actual artwork:
+1. Call `mcp__higgsfield__media_upload` with the path `brands/<slug>/assets/logo/<primary>/color.png`.
+2. Call `mcp__higgsfield__media_confirm` to finalize.
+3. Capture the returned media UUID — pass it as `medias: [{ value: "<uuid>", role: "image" }]` on tiles that feature the logo.
 
-1. **`01-logo-primary.png`** — canonical lockup on neutral surface
-2. **`02-logo-dark.png`** — logo on dark/inverse surface
-3. **`03-app-icon.png`** — rounded-square app icon on a phone home screen
-4. **`04-color-palette.png`** — 5 swatches with exact hex code labels
-5. **`05-typography.png`** — display + body specimen with sample pitch
-6. **`06-avatar-favicon.png`** — mark at 4 sizes (256 / 64 / 32 / 16)
-7. **`07-ui-system.png`** — primary button "Join the waitlist" + secondary + input
-8. **`08-direction.png`** — photography or illustration direction
-9. **`09-stationery.png`** — business card or email signature in context
+Then call `mcp__higgsfield__generate_image` once per tile (all `model: "gpt_image_2"`):
 
-See [moodboard-prompts.md](moodboard-prompts.md) for the full prompt patterns + aspect ratios per tile.
+| # | Tile | Uses logo input? |
+|---|---|---|
+| 01 | `01-logo-primary.png` — canonical lockup on neutral surface | ✓ |
+| 02 | `02-logo-dark.png` — logo on dark/inverse surface | ✓ |
+| 03 | `03-app-icon.png` — rounded-square app icon on a phone home screen | ✓ |
+| 04 | `04-color-palette.png` — 5 swatches with exact hex code labels | ✗ |
+| 05 | `05-typography.png` — display + body specimen with sample pitch | ✗ |
+| 06 | `06-avatar-favicon.png` — mark at 4 sizes (256 / 64 / 32 / 16) | ✓ |
+| 07 | `07-ui-system.png` — primary button "Join the waitlist" + secondary + input | ✗ |
+| 08 | `08-direction.png` — photography or illustration direction | ✗ |
+| 09 | `09-stationery.png` — business card or email signature in context | ✓ |
 
-### 3. Palette + typography extraction
+See [moodboard-prompts.md](moodboard-prompts.md) for the full prompt patterns + aspect ratios per tile + which ones pass the logo `medias`.
+
+### 2e. Palette + typography extraction
 
 After generating, look at the moodboard and propose:
 - A 5-color palette with `role` (primary, accent, neutral-bg, neutral-fg, warning/cta), `hex`, `usage` notes.
 - A 2-family typography pairing (display + body). Recommend specific fonts (Google Fonts or system-safe).
 
-### 4. Write `brand-guidelines.md`
+### 2f. Write `brand-guidelines.md`
 
 Use [guidelines-template.md](guidelines-template.md) as the structure. Fill in:
 - Logo lockup paths (relative to the brand folder)
@@ -92,17 +151,22 @@ Use [guidelines-template.md](guidelines-template.md) as the structure. Fill in:
 - Visual personality (one paragraph synthesizing mood + palette)
 - Moodboard tile list with one-line notes each
 
-## End-of-step message
+## End-of-step messages
 
-Reply to the user with:
+### After 2a (3 color drafts ready)
+> *"Generated 3 logo drafts at `brands/<slug>/assets/logo/v1..v3/color.png`. Pick one and I'll generate the rest (mono, favicon, identity board) around it."*
 
-> *"Generated 4 logo variants and a 6-tile moodboard. Review `brands/<slug>/brand-guidelines.md` and the assets. Reply `/approve-brand` to continue, or tell me what to change. (`/regen-logo v3` or `/regen-moodboard 02` for targeted changes.)"*
+Then immediately call `AskUserQuestion` per step 2b.
+
+### After 2d (identity board ready)
+> *"Logo `<primary>` is finalized, identity board is at `brands/<slug>/assets/moodboard/`, guidelines at `brands/<slug>/brand-guidelines.md`. Reply `/approve-brand` to continue, or tell me what to change. (`/regen-moodboard 02` for one tile, or say "switch primary to v3" to re-pick.)"*
 
 ## Regeneration commands
 
-- `/regen-logo <variant>` — re-generate one logo variant only. Variant id like `v3`.
+- `/regen-logo <variant>` — re-generate one logo variant only (color draft). Variant id is `v1`, `v2`, or `v3`.
 - `/regen-moodboard <slot>` — re-generate one tile only. Slot id like `02`.
-- "redo all" or `/generate-visuals` — full re-run.
+- "switch primary to v3" — re-pick the primary; agent regenerates crops + identity tiles that referenced the old logo.
+- "redo all" or `/generate-visuals` — full re-run from scratch.
 
 ## Hard rules
 
@@ -114,7 +178,7 @@ Reply to the user with:
 
 ## Delegation
 
-Heavy generation runs (4 logos × 3 crops + 9 brand-identity tiles + 1 hero poster = ~22 image calls, all `gpt_image_2`) can be delegated to `agents/visual-generator.md` to keep the main context light.
+The full step-2 run (3 color drafts → user pick → 2 crops → 9 identity tiles = **14 image calls**, all `gpt_image_2`) can be delegated to `agents/visual-generator.md` to keep the main context light. The agent runs 2a as a single batch, hands the pick decision back to the main agent (which calls `AskUserQuestion`), then resumes for 2c–2f once the choice is in.
 
 ## See also
 

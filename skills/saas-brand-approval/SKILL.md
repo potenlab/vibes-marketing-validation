@@ -32,13 +32,24 @@ Default state (before any approval): file does not exist, or `"approved": false`
 
 ### On `/approve-brand`
 
-1. Check that `brands/<slug>/brand.json`, `saas-context.json`, and `brand-guidelines.md` all exist. If any are missing, refuse and explain what's missing.
-2. Show a one-screen recap: name, slug, tone, palette, logo variant chosen as primary (ask if not chosen).
+By the time this runs, the user already picked the primary logo during step 2 (saas-visual-generator phase 2b), so `approval.json.primaryLogo` is already set and the picked variant's mono + favicon + identity board all exist. You're just flipping the `approved` flag.
+
+1. Check that ALL of these exist:
+   - `brand.json`, `saas-context.json`, `brand-guidelines.md`
+   - `approval.json.primaryLogo` set to a `v1`/`v2`/`v3`
+   - `brands/<slug>/assets/logo/<primary>/{color,mono,favicon}.png`
+   - The 9 identity tiles `brands/<slug>/assets/moodboard/01..09-*.png`
+
+   If any are missing, refuse and tell the user exactly what's missing + which step it belongs to.
+
+2. Show a one-screen recap: name, slug, tone trio, palette, picked primary logo + path, identity board tile count.
+
 3. Ask the user: *"Approve this brand? Once approved, I'll start the landing page."* via `AskUserQuestion`:
-   - Approve → write `approval.json`
-   - Hold — I want changes → route back to `saas-visual-generator`
+   - Approve → flip `approved: true`
+   - Hold — I want changes → route back to `saas-visual-generator` for targeted regen
    - Cancel — abandon flow
-4. On approve, write `approval.json` with current timestamp, then hand off to `saas-landing-builder`.
+
+4. On approve, update `approval.json` (set `approved: true`, refresh `approvedAt`, append to `history`), then hand off to `saas-landing-builder`.
 
 ### On any landing-page intent (e.g. `/build-landing`, "build the website", "make the landing page")
 
@@ -52,19 +63,14 @@ Default state (before any approval): file does not exist, or `"approved": false`
 If the user says "change the logo", "different colors", "redo moodboard":
 - Treat this as **un-approval**: set `approval.approved = false` (or delete the file) and route to `saas-visual-generator` with the specific change.
 
-## Picking the primary logo variant
+## Picking the primary logo — NOT this skill's job anymore
 
-Before approval, the user must pick one of `v1..v4` as the primary logo. Store it in `approval.json`:
+The primary logo is picked **during step 2** by `saas-visual-generator` (phase 2b) — before any crops or identity tiles are generated. By the time approval runs, `approval.json.primaryLogo` is already set to one of `v1` / `v2` / `v3`.
 
-```json
-{
-  "approved": true,
-  "primaryLogo": "v2",
-  ...
-}
-```
+If `primaryLogo` is missing when `/approve-brand` is invoked, refuse and route back to `saas-visual-generator` to complete the pick — don't try to ask here.
 
-If the user hasn't picked, ask via `AskUserQuestion` with each variant's color crop path described in the options.
+Switching primary mid-stream:
+- If the user wants a different primary after approval, treat it as a change request. Set `approved: false`, then route to `saas-visual-generator` with the instruction "switch primary to v<n>" — the agent will regenerate crops + the 5 logo-referencing identity tiles (01, 02, 03, 06, 09) and leave the other 4 tiles alone.
 
 ## Hard rules
 

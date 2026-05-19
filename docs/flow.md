@@ -54,25 +54,52 @@ Immediately hand off to Step 2 — no extra confirmation.
 
 ## Step 2 — Higgsfield Visual Generation
 
-### Activation message
+The step has 4 sub-phases with a hard pause for user selection between phases 1 and 2.
 
-> *"Generating 4 logo variants and a moodboard. ~30–60 seconds per asset."*
+### Phase 1 — 3 logo color drafts
 
-### Pre-flight if balance is low
+#### Activation message
+> *"Generating 3 logo drafts (color only). ~30s each. I'll show them to you to pick before doing crops or the identity board — saves credits."*
 
-> *"Higgsfield credits look light ({balance}). The full batch needs roughly ~{estimate}. Continue, or want to lower scope?"*
+#### Pre-flight if balance is low
+> *"Higgsfield credits look light ({balance}). The full step-2 batch needs roughly ~{estimate} (14 image calls). Continue, or want to lower scope?"*
 
-### After generation
+#### After 3 drafts ready
+> *"3 drafts ready:
+> - **v1** — {{intent v1}} → `brands/<slug>/assets/logo/v1/color.png`
+> - **v2** — {{intent v2}} → `brands/<slug>/assets/logo/v2/color.png`
+> - **v3** — {{intent v3}} → `brands/<slug>/assets/logo/v3/color.png`
+> Which should I build the brand around?"*
 
-> *"Done. Logos: `brands/<slug>/assets/logo/v1..v4/`. Moodboard: `brands/<slug>/assets/moodboard/`. Guidelines written to `brands/<slug>/brand-guidelines.md`. Review and:
+Immediately call `AskUserQuestion` with the 4 options (v1, v2, v3, or "regenerate one of them").
+
+### Phase 2 — User pick
+
+#### On pick
+> *"Picked **{{primary}}**. Generating mono + favicon crops, then the brand identity board — about 11 more images."*
+
+Write `approval.json` with `primaryLogo: "<primary>"` and `approved: false`. Proceed to phase 3 + 4 without further prompting.
+
+#### On "regenerate one"
+> *"Which variant and what should change?"*
+
+Then route to `/regen-logo <variant>` for that single draft.
+
+### Phase 3 — Crops for the picked variant
+Run silently. Two calls.
+
+### Phase 4 — Brand identity board
+
+#### After upload + 9 tiles
+> *"Done. Brand identity board at `brands/<slug>/assets/moodboard/`. Picked logo lockups (01, 02, 03, 06, 09) reference your **{{primary}}** artwork directly via Higgsfield media upload. Guidelines written to `brands/<slug>/brand-guidelines.md`. Review and:
 > - `/approve-brand` to continue
-> - `/regen-logo v3` to redo one variant
 > - `/regen-moodboard 02` to redo one tile
+> - `switch primary to v3` to re-pick (regenerates 5 tiles + crops; leaves 4 alone)
 > - Tell me what to change in plain English."*
 
 ### On targeted regeneration
 
-> *"Regenerating just `<variant>` with `<change>`. ~30s."*
+> *"Regenerating just `<asset>` with `<change>`. ~30s."*
 
 ---
 
@@ -80,13 +107,11 @@ Immediately hand off to Step 2 — no extra confirmation.
 
 ### On `/approve-brand`
 
-First show the recap, including the moodboard tile count and palette. Then ask:
+By this point, `primaryLogo` is already in `approval.json` (set during Step 2 phase 2b). You're only confirming the final assembled brand.
+
+Show the recap (name, slug, picked primary logo path, palette, identity board tile count, guidelines path). Then ask:
 
 ```
-AskUserQuestion
-  question: "Which logo variant should be the primary?"
-  options: [v1 — geometric · v2 — structured · v3 — expressive · v4 — minimal]
-
 AskUserQuestion
   question: "Approve this brand?"
   options: [
@@ -156,8 +181,10 @@ Do not start landing work. Period.
 
 | State | What to say |
 |---|---|
-| Has `brand.json`, no `brand-guidelines.md` | *"Brand intake is done. Want me to run Higgsfield visual generation now?"* |
-| Has `brand-guidelines.md`, no `approval.json` or `approved: false` | *"Visuals are generated. Run `/approve-brand` when ready, or tell me what to change."* |
+| Has `brand.json`, no logo drafts | *"Brand intake is done. Want me to generate 3 logo drafts (Higgsfield, gpt_image_2) now?"* |
+| Has 3 logo drafts, no `approval.json.primaryLogo` | *"3 drafts are ready — pick one and I'll build the brand around it."* (re-run phase 2 AskUserQuestion) |
+| Has `primaryLogo` set, no `brand-guidelines.md` | *"Logo picked. Generating crops + identity board now."* (proceed to phases 3+4) |
+| Has `brand-guidelines.md`, `approved: false` | *"Visuals are generated and primary logo is picked. Run `/approve-brand` when ready, or tell me what to change."* |
 | `approved: true`, no `sites/<slug>/` | *"Brand is approved. Want me to build the landing page now?"* |
 | `sites/<slug>/` exists | *"Landing page exists. Want me to regenerate motion, edit copy, or change the waitlist backend?"* |
 

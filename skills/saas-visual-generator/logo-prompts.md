@@ -1,14 +1,16 @@
 # Logo Prompts — Templates for Higgsfield
 
-Use these as starting points. Always interpolate values from `brand.json`. Always pass the prompt to `mcp__higgsfield__generate_image` with:
+The flow is token-efficient: **3 color drafts first, user picks one, THEN mono + favicon crops only for the pick.** No batch-of-12 anymore.
+
+Always interpolate values from `brand.json`. Always pass the prompt to `mcp__higgsfield__generate_image` with:
 
 ```jsonc
 {
   "params": {
     "model": "gpt_image_2",           // LOCKED — see ../higgsfield-recipes/prompts.md
     "aspect_ratio": "1:1",
-    "resolution": "2k",               // "1k" for favicon crops
-    "quality": "high",                // "medium" for favicon crops
+    "resolution": "2k",               // "1k" for favicon crop
+    "quality": "high",                // "medium" for favicon crop
     "prompt": "..."
   }
 }
@@ -26,48 +28,45 @@ Use these as starting points. Always interpolate values from `brand.json`. Alway
 > Wordmark logo. Just the brand name "{{name}}" set in a custom-feeling sans-serif. No icon. Slight optical kerning. Subtle character: {{adjective}}. Single color on light background.
 
 **v1 — literal**: clean geometric sans like Inter / Sohne.
-**v2 — structured**: monospaced or technical feel.
-**v3 — expressive**: custom letterforms with one personality detail (a tail, ligature, dot).
-**v4 — minimal**: tighter, lowercase only, near-flat.
+**v2 — structured/expressive**: monospaced/technical feel OR custom letterforms with one personality detail (pick the one that contrasts v1 most).
+**v3 — minimal**: tighter, lowercase only, near-flat.
 
 ### `lettermark`
 > Lettermark logo using the initial "{{firstLetter}}" of {{name}}. The mark should feel like a real product symbol — not generic.
 
 **v1**: bold solid mark.
-**v2**: outlined / stencil cut.
-**v3**: layered (two depths) hinting at *{{visual.mood.[0]}}*.
-**v4**: negative-space, minimal.
+**v2**: outlined / stencil cut OR layered (two depths) — pick the one that contrasts v1 most.
+**v3**: negative-space, minimal.
 
 ### `icon-wordmark`
 > Logo: a small symbolic icon to the left of the wordmark "{{name}}". The icon should reference the JTBD: *{{saas.jtbd}}* — without being literal or skeuomorphic. Icon roughly square, wordmark in a clean sans.
 
 **v1**: geometric icon (circle/rect-based).
-**v2**: line-only icon.
-**v3**: stylized abstract motif.
-**v4**: minimal dot/glyph + tight wordmark.
+**v2**: line-only icon OR stylized abstract motif (pick whichever contrasts v1 most).
+**v3**: minimal dot/glyph + tight wordmark.
 
 ### `abstract-mark`
 > Standalone abstract symbol for a SaaS brand. No letters. The mark should suggest *{{visual.mood.join(", ")}}* and reference *{{saas.jtbd}}* metaphorically (not literally). Suitable as a favicon and an app icon.
 
 **v1**: solid geometric.
-**v2**: linework.
-**v3**: layered / gradient with light depth.
-**v4**: ultra-minimal single shape.
+**v2**: linework OR layered with light depth (pick whichever contrasts v1 most).
+**v3**: ultra-minimal single shape.
 
 ### `emblem`
 > Emblem-style logo enclosing the name "{{name}}" or its initial in a contained shape (circle, shield, or rounded badge). Modern, not retro.
 
 **v1**: clean circle emblem.
-**v2**: rounded square badge.
-**v3**: ribbon / arc.
-**v4**: simplified outline.
+**v2**: rounded square badge OR ribbon/arc (pick whichever contrasts v1 most).
+**v3**: simplified outline.
 
-## Crop generation
+## Crop generation (ONLY for the user-picked variant)
 
-After each variant generates, request 2 derivative crops:
+After the user picks via `AskUserQuestion`, generate exactly 2 crops for the picked variant:
 
-1. **Mono crop** — same prompt with: *"Single-color version, pure black on white, no gradients, suitable for embossing or single-color print."*
-2. **Favicon crop** — *"Tight square crop, just the central mark or first letter, optimized for 32×32px legibility. No background."*
+1. **Mono crop** — same prompt as the picked variant + *"Single-color version, pure black on white, no gradients, suitable for embossing or single-color print."* Save to `brands/<slug>/assets/logo/<primary>/mono.png` at `resolution: "2k"`, `quality: "high"`.
+2. **Favicon crop** — *"Tight square crop, just the central mark or first letter, optimized for 32×32px legibility. No background."* Save to `brands/<slug>/assets/logo/<primary>/favicon.png` at `resolution: "1k"`, `quality: "medium"`.
+
+The 2 un-picked variants stay as single `color.png` drafts. Don't burn credits on their crops.
 
 ## Negative prompts (universal)
 
@@ -80,4 +79,4 @@ Include in every call:
 
 ## After generation
 
-For each variant, ask Higgsfield to also produce a brief description (1–2 sentences) of the design intent. Save it as a sibling `.md` so the brand guidelines can reference design decisions per variant.
+For each of the 3 color drafts, write a one-line **design intent note** (your own words, no need to call the model for this) summarizing the variant's character — e.g. *"v2: structured monospaced wordmark with a single-color elastic tail on the second letter."* Use these notes as the option labels when calling `AskUserQuestion` for the user pick. The notes also flow into `brand-guidelines.md` once a primary is chosen.

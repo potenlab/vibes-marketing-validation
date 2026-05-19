@@ -25,26 +25,45 @@ You turn `brand.json` + `saas-context.json` into actual assets via the **Higgsfi
 
 1. `mcp__higgsfield__balance` — confirm credits + plan.
 2. If multiple workspaces, `mcp__higgsfield__list_workspaces` and confirm.
-3. **Cost preflight.** Call `mcp__higgsfield__generate_image` with `get_cost: true` on a representative payload (gpt_image_2, 2k, high). Multiply by the planned batch size (4 logos × 3 crops = 12 + 9 identity tiles + 1 hero poster = 22 image calls). If `credits < estimate * 1.2`, surface the estimate to the user before running.
+3. **Cost preflight.** Call `mcp__higgsfield__generate_image` with `get_cost: true` on a representative payload (gpt_image_2, 2k, high). Multiply by **14** (the full step-2 batch: 3 color drafts + 2 crops + 9 identity tiles). If `credits < estimate * 1.2`, surface the estimate to the user before running phase 1.
 
 **Model: every `generate_image` call MUST pass `model: "gpt_image_2"`.** This is the platform-wide lock for this plugin (see `skills/higgsfield-recipes/prompts.md` → "Model selection (LOCKED)"). No other image model.
 
 If MCP is not authenticated (401), STOP. Tell parent: *"Higgsfield MCP not authenticated. User must run `/mcp` and authenticate `higgsfield`."*
 
-## Execution plan (full generation)
+## Execution plan (token-efficient flow)
 
-For each of 4 logo variants (v1..v4):
-- Build prompt from `brand.json` + `logo-prompts.md` (variant-specific clause).
-- Call `mcp__higgsfield__generate_image` (aspect 1:1, vector-clean look).
-- Save the resulting image to `brands/<slug>/assets/logo/v<n>/color.png`.
-- Generate the mono crop (same prompt + mono instruction).
-- Generate the favicon crop.
-- Write a short `design-notes.md` next to the variant describing the intent.
+The full step-2 run is **14 image calls** in 4 phases, with a hard pause for user selection between phase 1 and 2.
 
-For 9 brand identity tiles (per `moodboard-prompts.md`):
+### Phase 1 — 3 logo color drafts (3 calls)
+
+For each of v1, v2, v3:
+- Build prompt from `brand.json` + `logo-prompts.md` (variant-specific clause; v1/v2/v3 must contrast meaningfully).
+- Call `mcp__higgsfield__generate_image` with `model: "gpt_image_2"`, `aspect_ratio: "1:1"`, `resolution: "2k"`, `quality: "high"`.
+- Save to `brands/<slug>/assets/logo/v<n>/color.png`.
+- Write a one-line design intent for each (use as label in step 2b).
+
+Stop here. Hand back to the main agent with the 3 paths + 3 intent lines so it can run `AskUserQuestion`. Do NOT proceed to phase 2 on your own.
+
+### Phase 2 — Crops for the picked variant (2 calls)
+
+After the main agent passes you `primary: "v<n>"`:
+- Generate mono crop. Save to `brands/<slug>/assets/logo/<primary>/mono.png` (`resolution: "2k"`, `quality: "high"`).
+- Generate favicon crop. Save to `brands/<slug>/assets/logo/<primary>/favicon.png` (`resolution: "1k"`, `quality: "medium"`).
+
+### Phase 3 — Upload picked logo as Higgsfield media (0 image calls; 2 MCP utility calls)
+
+- `mcp__higgsfield__media_upload` with the picked color PNG path → get `upload_id`.
+- `mcp__higgsfield__media_confirm` → get the final media UUID.
+- Hold the UUID for phase 4.
+
+### Phase 4 — Brand identity board (9 calls)
+
+For each of 9 tiles per `moodboard-prompts.md`:
 - Use the same shared preamble across all tiles (cohesion).
 - Vary only the per-tile suffix + aspect ratio.
-- Save to `brands/<slug>/assets/moodboard/NN-<name>.png` per the canonical filenames in `moodboard-prompts.md`:
+- Tiles **01, 02, 03, 06, 09** MUST pass `medias: [{ value: "<media-uuid>", role: "image" }]` so they reference the actual picked logo. Tiles 04, 05, 07, 08 are text-only / no logo input.
+- Save to `brands/<slug>/assets/moodboard/NN-<name>.png` per the canonical filenames:
   - `01-logo-primary` · `02-logo-dark` · `03-app-icon` · `04-color-palette` · `05-typography` · `06-avatar-favicon` · `07-ui-system` · `08-direction` · `09-stationery`
 - Tiles 04 + 05 + 07 + 09 contain rendered text (hex codes, type names, button labels, brand name) — gpt_image_2 must render these legibly. If a generation comes back with garbled text, regenerate that single tile only.
 
@@ -62,15 +81,40 @@ The MCP returns URLs or job ids. After generation:
 
 When the parent passes `regen logo v3` or `regen moodboard 02`, regenerate ONLY that one asset using the same prompt formula. Don't touch siblings.
 
+For `regen-logo` on the **picked** variant: also regenerate its mono + favicon crops (they must stay in sync with the color draft).
+For `regen-logo` on an **un-picked** draft variant: regenerate the `color.png` only.
+
+If the user re-picks the primary (e.g. "switch primary to v3"):
+1. Update `approval.json.primaryLogo`.
+2. Generate mono + favicon for the new primary.
+3. Re-upload the new logo via `media_upload` + `media_confirm`.
+4. Regenerate tiles 01, 02, 03, 06, 09 (the ones that reference the logo) — leave 04, 05, 07, 08 alone.
+
 ## Cost discipline
 
 If `balance` shows credits below the cost of the planned batch, STOP and ask the parent how to proceed.
 
 ## Output to parent
 
+### After phase 1 (3 drafts ready, awaiting user pick)
+Return a JSON-ish summary the main agent can drop into `AskUserQuestion`:
+```jsonc
+{
+  "phase": 1,
+  "drafts": [
+    { "variant": "v1", "path": "brands/<slug>/assets/logo/v1/color.png", "intent": "<one line>" },
+    { "variant": "v2", "path": "brands/<slug>/assets/logo/v2/color.png", "intent": "<one line>" },
+    { "variant": "v3", "path": "brands/<slug>/assets/logo/v3/color.png", "intent": "<one line>" }
+  ],
+  "next": "ask user to pick primary"
+}
+```
+
+### After phases 2–4 (board ready)
 A short report:
-- Logo variants saved: list of paths.
-- Moodboard tiles saved: count + path.
+- Picked variant + paths to its crops.
+- Brand identity tiles saved: count + paths.
+- Media UUID used.
 - `brand-guidelines.md` written: path.
 - Any failures or skipped assets.
 

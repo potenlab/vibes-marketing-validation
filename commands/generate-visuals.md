@@ -8,7 +8,13 @@ Steps:
 1. Locate the active brand (single folder under `brands/`, or ask which slug if multiple).
 2. Verify `brand.json` + `saas-context.json` exist. If not, route to `/new-brand` instead.
 3. Activate the `saas-visual-generator` skill and delegate the heavy run to the `visual-generator` subagent.
-4. Generate 4 logo variants (color + mono + favicon crops) and the 9-tile brand identity board (logo lockups, app icon, palette, typography, avatar grid, UI system, direction, stationery) using `gpt_image_2`. Extract palette + type pairings.
+4. Run the token-efficient step-2 flow:
+   - **Phase 1**: generate 3 color logo drafts (`v1`, `v2`, `v3`) only.
+   - **Phase 2**: `AskUserQuestion` for the user to pick the primary. Write `approval.json.primaryLogo`.
+   - **Phase 3**: generate mono + favicon for the picked variant only.
+   - **Phase 4**: `media_upload` the picked logo, then generate the 9-tile brand identity board (tiles 01/02/03/06/09 pass the logo as `medias` image input).
+   - Extract palette + type pairings, write `brand-guidelines.md`.
+   - 14 image calls total, all `gpt_image_2`.
 5. Write `brands/<slug>/brand-guidelines.md`.
 6. Reply with the asset paths and prompt the user to `/approve-brand` or request targeted changes via `/regen-logo <variant>` / `/regen-moodboard <slot>`.
 

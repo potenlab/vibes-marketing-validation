@@ -33,8 +33,10 @@ Location: `brands/<slug>/approval.json`
 
 | Event | What to write |
 |---|---|
-| First approval | Create file with `approved: true`, `approvedAt`, `primaryLogo`, push initial history entry. |
+| Logo picked (step 2 phase 2b) | Create file with `approved: false`, `primaryLogo: "vN"`, `primaryPickedAt`, push initial history entry. |
+| `/approve-brand` first approval | Update `approved: true`, set `approvedAt`, append history. (file already exists from the logo pick) |
 | Change request | Set `approved: false`, append history entry with reason. |
+| Switch primary mid-stream | Update `primaryLogo`, set `approved: false`, append history; downstream agent regenerates crops + logo-referencing tiles. |
 | Re-approval | Set `approved: true`, update `approvedAt`, append history. |
 | New brand | New `approval.json` in the new brand folder. Old one untouched. |
 

@@ -2,6 +2,36 @@
 
 All notable changes to `saas-marketing-validation` are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.2.0] — 2026-05-19
+
+### Changed — token-efficient visual flow
+
+Step 2 is now staged with a user-pick gate in the middle, dropping the image-call count from 21 to **14** (~33% credit savings) and making the brand identity board more cohesive.
+
+- **3 logo color drafts only** (`v1`, `v2`, `v3`) — was 4. Generated as color-only PNGs.
+- **Hard pause** after drafts — user picks the primary via `AskUserQuestion` BEFORE any crops or identity tiles run. The pick is written to `approval.json.primaryLogo` (with `approved: false`).
+- **Mono + favicon crops generated only for the picked variant** — was: all 4 × all 3 crops. The 2 un-picked variants stay as single color drafts.
+- **Identity board references the actual picked logo.** The picked color PNG is uploaded via `mcp__higgsfield__media_upload` + `media_confirm`, and the resulting media UUID is passed as `medias[{ value, role: "image" }]` into tiles **01, 02, 03, 06, 09**. Those tiles now show the exact picked artwork instead of a "logo for X" redraw — far better cohesion across the board.
+- **`/approve-brand` no longer asks for the primary** — the pick already happened in step 2; approval just flips `approved: false → true` after a final recap.
+- **`switch primary to v<n>`** is now a first-class operation. Regenerates crops + the 5 logo-referencing tiles (01, 02, 03, 06, 09) and leaves the other 4 alone.
+
+### Updated
+
+- `skills/saas-visual-generator/SKILL.md` — new phase 2a → 2f flow.
+- `skills/saas-visual-generator/logo-prompts.md` — 3-variant set, color-first; crops described separately for the picked variant only.
+- `skills/saas-visual-generator/moodboard-prompts.md` — pre-step for `media_upload`, per-tile annotations for which pass the logo as `medias` input.
+- `agents/visual-generator.md` — 4-phase execution plan with a hand-back to the main agent after phase 1.
+- `skills/saas-brand-approval/{SKILL,approval-schema}.md` — primary-pick lifecycle moved to step 2; approval flips the flag only.
+- `commands/{regen-logo,generate-visuals,approve-brand}.md` — wired to the new flow.
+- `docs/flow.md` — narration for the new sub-steps and resume rules.
+
+### Why
+
+- ~33% fewer image calls per fresh brand (21 → 14).
+- Far less wasted credit on mono/favicon crops for logos the user discards.
+- Identity board tiles featuring the logo now reference the exact picked artwork via `media_upload`, eliminating "the board's logo doesn't match the picked one" drift.
+- User feedback loop happens earlier (after 3 drafts, ~90s) rather than after the full batch (~10min).
+
 ## [0.1.0] — 2026-05-19
 
 Initial public release.
@@ -31,4 +61,5 @@ Initial public release.
 - Waitlist component is **mandatory** at the bottom of every generated landing page.
 - Brand identity board is **9 tiles** (logo lockups, app icon mockup, palette with hex labels, typography specimen, avatar grid, UI button system, photography direction, stationery) — a real brand-studio deliverable, not a vibes-only board.
 
+[0.2.0]: https://github.com/potenlab/vibes-marketing-validation/releases/tag/v0.2.0
 [0.1.0]: https://github.com/potenlab/vibes-marketing-validation/releases/tag/v0.1.0
