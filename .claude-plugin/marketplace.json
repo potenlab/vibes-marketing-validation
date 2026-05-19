@@ -1,0 +1,26 @@
+{
+  "name": "potenlab-marketplace",
+  "owner": {
+    "name": "potenlab",
+    "email": "dev@potenlab.dev"
+  },
+  "plugins": [
+    {
+      "name": "saas-marketing-validation",
+      "source": "./",
+      "description": "Agentic SaaS validation flow: brand intake → Higgsfield logo + moodboard → approval gate → animated landing page with waitlist. Powered by the Higgsfield MCP server.",
+      "version": "0.1.0",
+      "category": "marketing",
+      "keywords": [
+        "saas",
+        "marketing",
+        "branding",
+        "landing-page",
+        "higgsfield",
+        "validation",
+        "waitlist"
+      ],
+      "strict": false
+    }
+  ]
+}

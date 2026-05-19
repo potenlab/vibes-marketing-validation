@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://potenlab.dev/schemas/saas-context.json",
+  "title": "SaasContext",
+  "type": "object",
+  "required": ["category", "jtbd", "pricingModel", "stage", "wedge"],
+  "properties": {
+    "category": {
+      "type": "string",
+      "description": "e.g. dev-tools, vertical-saas, ai-app, infra, analytics, productivity"
+    },
+    "jtbd": {
+      "type": "string",
+      "description": "Primary job-to-be-done in one sentence"
+    },
+    "pricingModel": {
+      "type": "string",
+      "enum": ["freemium", "free-trial", "usage-based", "seat-based", "enterprise", "lifetime", "tbd"]
+    },
+    "competitors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "url": { "type": "string", "format": "uri" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "stage": {
+      "type": "string",
+      "enum": ["pre-launch-waitlist", "private-beta", "public-beta", "ga", "post-launch"]
+    },
+    "wedge": {
+      "type": "string",
+      "enum": ["plg-self-serve", "sales-led", "community", "content", "open-source", "marketplace"]
+    },
+    "differentiator": {
+      "type": "string",
+      "description": "One sentence: what makes this not-a-clone"
+    },
+    "createdAt": { "type": "string", "format": "date-time" }
+  }
+}

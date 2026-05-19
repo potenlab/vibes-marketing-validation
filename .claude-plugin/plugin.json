@@ -1,0 +1,25 @@
+{
+  "name": "saas-marketing-validation",
+  "version": "0.1.0",
+  "description": "Agentic SaaS marketing validation: brand intake → Higgsfield logo + moodboard → approval gate → animated landing page with waitlist.",
+  "author": {
+    "name": "potenlab",
+    "email": "dev@potenlab.dev"
+  },
+  "homepage": "https://github.com/potenlab/vibes-marketing-validation",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/potenlab/vibes-marketing-validation.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "saas",
+    "marketing",
+    "branding",
+    "landing-page",
+    "higgsfield",
+    "validation",
+    "waitlist",
+    "agentic"
+  ]
+}

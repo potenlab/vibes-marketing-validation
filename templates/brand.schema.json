@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://potenlab.dev/schemas/brand.json",
+  "title": "Brand",
+  "type": "object",
+  "required": ["name", "slug", "pitch", "icp", "tone", "visual"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "kebab-case, lowercase, ASCII"
+    },
+    "pitch": {
+      "type": "string",
+      "minLength": 5,
+      "description": "One-line pitch: X for Y that does Z"
+    },
+    "tagline": { "type": "string" },
+    "icp": {
+      "type": "object",
+      "required": ["role", "companySize", "industry"],
+      "properties": {
+        "role": { "type": "string" },
+        "companySize": {
+          "type": "string",
+          "enum": ["solo", "2-10", "11-50", "51-200", "201-1000", "1000+"]
+        },
+        "industry": { "type": "string" }
+      }
+    },
+    "tone": {
+      "type": "object",
+      "required": ["adjectives", "antiAdjective"],
+      "properties": {
+        "adjectives": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "string" }
+        },
+        "antiAdjective": { "type": "string" }
+      }
+    },
+    "visual": {
+      "type": "object",
+      "required": ["mood", "logoType"],
+      "properties": {
+        "mood": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string" }
+        },
+        "colors": {
+          "type": "object",
+          "properties": {
+            "preference": {
+              "type": "string",
+              "enum": ["warm", "cool", "mono", "vivid", "muted", "user-defined"]
+            },
+            "anchors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$"
+              }
+            }
+          }
+        },
+        "logoType": {
+          "type": "string",
+          "enum": ["wordmark", "lettermark", "icon-wordmark", "abstract-mark", "emblem"]
+        },
+        "inspirations": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "createdAt": { "type": "string", "format": "date-time" }
+  }
+}

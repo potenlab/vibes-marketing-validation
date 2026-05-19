@@ -1,0 +1,19 @@
+# Runtime data — generated per brand
+brands/*
+!brands/.gitkeep
+
+# Generated landing pages
+sites/*
+!sites/.gitkeep
+
+# Node
+node_modules/
+.next/
+dist/
+*.log
+.DS_Store
+
+# Env
+.env
+.env.local
+.env.*.local
