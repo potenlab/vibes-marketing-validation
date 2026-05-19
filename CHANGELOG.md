@@ -2,6 +2,29 @@
 
 All notable changes to `saas-marketing-validation` are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.3.0] — 2026-05-19
+
+### Added — brand-guidelines PDF as the shipping deliverable
+
+The brand guidelines are now produced as a **designed PDF** focused entirely on the user-approved primary logo. The PDF is the canonical artifact founders share with engineers, designers, marketers, and investors.
+
+- **NEW** `tools/html-to-pdf.sh` — Chrome / Chromium / Edge headless renderer. Auto-detects common install paths on macOS / Linux / WSL; surfaces a clear install hint if none found.
+- **NEW** `templates/brand-guidelines.html.hbs` — designed A4 HTML template with brand-aware CSS (palette colors → CSS variables, type pairing → `next/font`-style fallback chain). Cover page, voice & tone, logo lockups, palette swatches with hex, type specimens, full identity board, visual personality.
+- **NEW phase 2g** in `saas-visual-generator` — writes `brand-guidelines.html` then invokes `html-to-pdf.sh` to produce `brand-guidelines.pdf`. Verifies the PDF is > 50 KB before reporting done.
+
+### Changed — guidelines focus on the picked logo only
+
+- `templates/brand-guidelines.md.hbs` rewritten to document **only** the approved primary logo. Un-picked drafts (`v*/color.png`) are listed in the asset index as archived, not as official lockups.
+- `commands/approve-brand.md` now verifies `brand-guidelines.pdf` exists (in addition to `.md`) before flipping `approved: true`.
+- `docs/flow.md` narrates the PDF render step + the Chrome-not-found fallback message.
+- `CLAUDE.md` lists the PDF as a hard-required deliverable.
+
+### Why
+
+- A PDF is what founders actually ship. Markdown is for the agent / for editing; the PDF is for the people who don't open `.md` files.
+- Focusing the guidelines on the *picked* logo (not all 4/3 drafts) makes the document a real brand artifact instead of a candidate review.
+- Chrome headless is universally available and produces high-fidelity output — no extra npm/python deps to install at plugin-install time.
+
 ## [0.2.0] — 2026-05-19
 
 ### Changed — token-efficient visual flow
@@ -61,5 +84,6 @@ Initial public release.
 - Waitlist component is **mandatory** at the bottom of every generated landing page.
 - Brand identity board is **9 tiles** (logo lockups, app icon mockup, palette with hex labels, typography specimen, avatar grid, UI button system, photography direction, stationery) — a real brand-studio deliverable, not a vibes-only board.
 
+[0.3.0]: https://github.com/potenlab/vibes-marketing-validation/releases/tag/v0.3.0
 [0.2.0]: https://github.com/potenlab/vibes-marketing-validation/releases/tag/v0.2.0
 [0.1.0]: https://github.com/potenlab/vibes-marketing-validation/releases/tag/v0.1.0

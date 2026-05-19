@@ -9,12 +9,13 @@ By this point, the primary logo was already picked during step 2 and stored in `
 Steps:
 1. Locate active brand.
 2. Verify all of these exist:
-   - `brand.json`, `saas-context.json`, `brand-guidelines.md`
+   - `brand.json`, `saas-context.json`
+   - `brand-guidelines.md` AND `brand-guidelines.pdf` (PDF is the shipping deliverable)
    - `approval.json.primaryLogo` set
    - `brands/<slug>/assets/logo/<primary>/{color,mono,favicon}.png`
    - `brands/<slug>/assets/moodboard/01..09-*.png` (9 tiles)
    If any are missing, refuse and tell the user what's missing.
-3. Show a one-screen recap: name, slug, tone trio, palette, picked primary logo path, identity board tile count.
+3. Show a one-screen recap: name, slug, tone trio, palette, picked primary logo path, identity board tile count, PDF path + size.
 4. Confirm approval via `AskUserQuestion` with options: **Approve**, **Hold — I want changes**, **Cancel**.
 5. On approve:
    - Update `brands/<slug>/approval.json` → `approved: true`, set `approvedAt`, append a history entry.

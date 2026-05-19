@@ -37,7 +37,9 @@ brands/<slug>/
 │       ├── 07-ui-system.png             # buttons + form preview
 │       ├── 08-direction.png             # photography / illustration direction
 │       └── 09-stationery.png            # picked logo on business card
-└── brand-guidelines.md
+├── brand-guidelines.md                  # editable source (focused on picked primary only)
+├── brand-guidelines.html                # intermediate render
+└── brand-guidelines.pdf                 # ◄ THE SHIPPING DELIVERABLE
 ```
 
 All image generation uses **`gpt_image_2`** (locked) — see [`../higgsfield-recipes/prompts.md`](../higgsfield-recipes/prompts.md) for the model selection and default params.
@@ -141,7 +143,7 @@ After generating, look at the moodboard and propose:
 - A 5-color palette with `role` (primary, accent, neutral-bg, neutral-fg, warning/cta), `hex`, `usage` notes.
 - A 2-family typography pairing (display + body). Recommend specific fonts (Google Fonts or system-safe).
 
-### 2f. Write `brand-guidelines.md`
+### 2f. Write `brand-guidelines.md` (editable source)
 
 Use [guidelines-template.md](guidelines-template.md) as the structure. Fill in:
 - Logo lockup paths (relative to the brand folder)
@@ -151,6 +153,32 @@ Use [guidelines-template.md](guidelines-template.md) as the structure. Fill in:
 - Visual personality (one paragraph synthesizing mood + palette)
 - Moodboard tile list with one-line notes each
 
+### 2g. Render `brand-guidelines.pdf` — the shipping deliverable
+
+The PDF is the **canonical brand guidelines artifact** — the file the founder shares with engineers, designers, marketers, investors. It's designed (not "markdown printed to PDF"), brand-aware, focused entirely on the user-approved primary logo.
+
+Steps:
+
+1. **Write the HTML.** Use [`templates/brand-guidelines.html.hbs`](../../templates/brand-guidelines.html.hbs) as the template. Interpolate ONLY the picked primary logo's paths (`approval.json.primaryLogo`'s `color.png` / `mono.png` / `favicon.png`), the palette extracted in 2e, the typography pairing, the 9 identity-board tiles, and the voice & tone from `brand.json`. Save to `brands/<slug>/brand-guidelines.html`.
+
+   The HTML CSS variables (`--c-primary`, `--c-accent`, `--font-display`, `--font-body`) MUST be filled with the actual brand palette + typography pairing — the PDF inherits the brand's identity.
+
+2. **Use relative paths inside the HTML.** Images reference paths like `assets/logo/v2/color.png` and `assets/moodboard/01-logo-primary.png` — relative to the HTML file's own directory. Do NOT embed base64 — keeps the file small and lets the user swap assets without re-rendering.
+
+3. **Render to PDF.** Run:
+
+   ```bash
+   "${CLAUDE_PLUGIN_ROOT}/tools/html-to-pdf.sh" \
+     "brands/<slug>/brand-guidelines.html" \
+     "brands/<slug>/brand-guidelines.pdf"
+   ```
+
+   The script uses Chrome/Chromium headless. If it's missing, the script exits with a clear install hint — surface that to the user verbatim.
+
+4. **Verify.** PDF must exist and be > 50 KB (cover + asset embeds). Open size check via `stat`. If empty, debug the HTML in a browser first, then retry.
+
+5. **Keep the MD.** `brand-guidelines.md` stays as the editable source. `brand-guidelines.pdf` is the deliverable.
+
 ## End-of-step messages
 
 ### After 2a (3 color drafts ready)
@@ -159,7 +187,15 @@ Use [guidelines-template.md](guidelines-template.md) as the structure. Fill in:
 Then immediately call `AskUserQuestion` per step 2b.
 
 ### After 2d (identity board ready)
-> *"Logo `<primary>` is finalized, identity board is at `brands/<slug>/assets/moodboard/`, guidelines at `brands/<slug>/brand-guidelines.md`. Reply `/approve-brand` to continue, or tell me what to change. (`/regen-moodboard 02` for one tile, or say "switch primary to v3" to re-pick.)"*
+> *"Logo `<primary>` is finalized, identity board is at `brands/<slug>/assets/moodboard/`. Rendering brand guidelines PDF now."*
+
+### After 2g (PDF ready)
+> *"Brand guidelines deliverable ready:
+> - `brands/<slug>/brand-guidelines.pdf` — the shipping artifact (PDF, designed)
+> - `brands/<slug>/brand-guidelines.md` — editable source
+> - `brands/<slug>/brand-guidelines.html` — intermediate render
+>
+> Reply `/approve-brand` to continue, or tell me what to change. (`/regen-moodboard 02` for one tile, or say "switch primary to v3" to re-pick.)"*
 
 ## Regeneration commands
 

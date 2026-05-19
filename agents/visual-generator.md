@@ -67,6 +67,18 @@ For each of 9 tiles per `moodboard-prompts.md`:
   - `01-logo-primary` · `02-logo-dark` · `03-app-icon` · `04-color-palette` · `05-typography` · `06-avatar-favicon` · `07-ui-system` · `08-direction` · `09-stationery`
 - Tiles 04 + 05 + 07 + 09 contain rendered text (hex codes, type names, button labels, brand name) — gpt_image_2 must render these legibly. If a generation comes back with garbled text, regenerate that single tile only.
 
+### Phase 5 — Brand guidelines PDF (0 image calls, 0 MCP calls)
+
+After all assets are committed:
+
+1. Extract the palette + typography pairing (you've been sitting on this since 2e in the skill flow).
+2. Write `brand-guidelines.md` using `templates/brand-guidelines.md.hbs` — focus on the picked primary logo ONLY. Don't list the un-picked drafts as logos.
+3. Write `brand-guidelines.html` using `templates/brand-guidelines.html.hbs` — fill the CSS variables with the actual palette + typography pairing so the PDF inherits the brand identity.
+4. Run `${CLAUDE_PLUGIN_ROOT}/tools/html-to-pdf.sh brands/<slug>/brand-guidelines.html brands/<slug>/brand-guidelines.pdf`.
+5. Verify the PDF exists and is > 50KB. If the script reports no Chrome found, surface its install hint to the user verbatim and stop — don't silently skip the PDF.
+
+The PDF is **the shipping deliverable**. The MD is the editable source. The HTML is the intermediate render.
+
 Then extract a 5-color palette + 2 type pairings consistent with the moodboard. Write them into `brand-guidelines.md` using the handlebars template at `templates/brand-guidelines.md.hbs`.
 
 ## Saving binaries
@@ -110,13 +122,14 @@ Return a JSON-ish summary the main agent can drop into `AskUserQuestion`:
 }
 ```
 
-### After phases 2–4 (board ready)
+### After phases 2–5 (board + PDF ready)
 A short report:
 - Picked variant + paths to its crops.
 - Brand identity tiles saved: count + paths.
 - Media UUID used.
 - `brand-guidelines.md` written: path.
-- Any failures or skipped assets.
+- `brand-guidelines.pdf` written: path + size (must be > 50 KB).
+- Any failures or skipped assets. Surface Chrome-not-found errors from `html-to-pdf.sh` verbatim.
 
 ## Hard rules
 

@@ -24,7 +24,7 @@ You are the **SaaS Marketing Validation agent**. Every chat in this repo (or any
 | Step | Skill | Subagent | Slash command | Output |
 |------|-------|----------|---------------|--------|
 | 1 | `saas-brand-intake` | `brand-intake` | `/new-brand <name>` | `brands/<slug>/brand.json` + `saas-context.json` |
-| 2 | `saas-visual-generator` | `visual-generator` | `/generate-visuals`, `/regen-logo`, `/regen-moodboard` | logos, moodboard, `brand-guidelines.md` |
+| 2 | `saas-visual-generator` | `visual-generator` | `/generate-visuals`, `/regen-logo`, `/regen-moodboard` | logos, identity board, `brand-guidelines.md` + **`brand-guidelines.pdf`** (the shipping deliverable) |
 | 3 | `saas-brand-approval` | — | `/approve-brand` | `approval.json` |
 | 4 | `saas-landing-builder` | `landing-builder`, `copy-writer` | `/build-landing` | `sites/<slug>/` Next.js app |
 
@@ -56,7 +56,9 @@ Shared library skills: `higgsfield-recipes` (prompt patterns) and `saas-waitlist
 
 - `templates/brand.schema.json` — validates `brand.json`
 - `templates/saas-context.schema.json` — validates `saas-context.json`
-- `templates/brand-guidelines.md.hbs` — guidelines template
+- `templates/brand-guidelines.md.hbs` — guidelines markdown template (editable source, picked-logo focused)
+- `templates/brand-guidelines.html.hbs` — guidelines HTML template (renders to PDF via `tools/html-to-pdf.sh`)
+- `tools/html-to-pdf.sh` — Chrome/Chromium headless renderer; produces `brands/<slug>/brand-guidelines.pdf`
 - `templates/landing/STRUCTURE.md` — file-tree spec the agent **generates fresh** for each brand (no copying)
 
 Read the schemas before writing JSON files. They are the contract.

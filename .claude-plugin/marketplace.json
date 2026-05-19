@@ -9,7 +9,7 @@
       "name": "saas-marketing-validation",
       "source": "./",
       "description": "Agentic SaaS validation flow: brand intake → Higgsfield logo + moodboard → approval gate → animated landing page with waitlist. Powered by the Higgsfield MCP server.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "marketing",
       "keywords": [
         "saas",

@@ -91,11 +91,22 @@ Run silently. Two calls.
 ### Phase 4 — Brand identity board
 
 #### After upload + 9 tiles
-> *"Done. Brand identity board at `brands/<slug>/assets/moodboard/`. Picked logo lockups (01, 02, 03, 06, 09) reference your **{{primary}}** artwork directly via Higgsfield media upload. Guidelines written to `brands/<slug>/brand-guidelines.md`. Review and:
-> - `/approve-brand` to continue
-> - `/regen-moodboard 02` to redo one tile
-> - `switch primary to v3` to re-pick (regenerates 5 tiles + crops; leaves 4 alone)
+> *"Identity board at `brands/<slug>/assets/moodboard/`. Picked logo lockups (01, 02, 03, 06, 09) reference your **{{primary}}** artwork directly via Higgsfield media upload. Rendering brand guidelines PDF now."*
+
+### Phase 5 — Brand guidelines PDF
+
+#### After PDF ready
+> *"Brand guidelines deliverable ready:
+> - **`brands/<slug>/brand-guidelines.pdf`** ({{size}} KB) — the shipping artifact
+> - `brands/<slug>/brand-guidelines.md` — editable source
+>
+> Open the PDF to review. Reply `/approve-brand` to continue, or:
+> - `/regen-moodboard 02` to redo one tile (re-renders PDF)
+> - `switch primary to v3` to re-pick (regenerates 5 tiles + crops + PDF)
 > - Tell me what to change in plain English."*
+
+#### If Chrome not found
+> *"Brand guidelines markdown is written, but I can't render the PDF — no Chrome/Chromium/Edge installed. Install Chrome (https://www.google.com/chrome/) or `brew install --cask chromium` and run `/generate-visuals` again to render. Or set `$CHROME` to an explicit binary path."*
 
 ### On targeted regeneration
 

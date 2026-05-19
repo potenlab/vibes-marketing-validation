@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{name}} — Brand Guidelines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family={{typography.displayQuery}}&family={{typography.bodyQuery}}&display=swap" rel="stylesheet">
+  <style>
+    /*
+      Brand-aware CSS. The landing-builder fills:
+        --c-primary, --c-accent, --c-bg, --c-fg, --c-muted   (from palette)
+        --font-display, --font-body                          (from typography pairing)
+    */
+    :root {
+      --c-primary: {{palette.primary.hex}};
+      --c-accent:  {{palette.accent.hex}};
+      --c-bg:      {{palette.neutralBg.hex}};
+      --c-fg:      {{palette.neutralFg.hex}};
+      --c-muted:   {{palette.muted.hex}};
+      --font-display: "{{typography.displayFamily}}", ui-sans-serif, system-ui, sans-serif;
+      --font-body:    "{{typography.bodyFamily}}", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    @page {
+      size: A4;
+      margin: 18mm 16mm;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--c-bg);
+      color: var(--c-fg);
+      font-family: var(--font-body);
+      font-size: 11pt;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      letter-spacing: -0.01em;
+      color: var(--c-primary);
+      margin: 0 0 0.4em;
+    }
+
+    h1 { font-size: 38pt; font-weight: 600; line-height: 1.05; }
+    h2 { font-size: 18pt; font-weight: 600; margin-top: 1.5em; }
+    h3 { font-size: 13pt; font-weight: 600; margin-top: 1.2em; }
+
+    p { margin: 0 0 0.7em; }
+
+    .meta {
+      color: var(--c-muted);
+      font-size: 9pt;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .rule {
+      border: none;
+      border-top: 1px solid color-mix(in oklab, var(--c-fg) 10%, transparent);
+      margin: 1.6em 0;
+    }
+
+    .page-break { page-break-before: always; }
+
+    /* Cover */
+    .cover {
+      min-height: 235mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+    }
+    .cover-head .pitch {
+      font-family: var(--font-display);
+      font-size: 16pt;
+      color: var(--c-muted);
+      max-width: 110mm;
+      line-height: 1.35;
+      margin-top: 0.6em;
+    }
+    .cover-logo {
+      align-self: center;
+      max-width: 80mm;
+      max-height: 80mm;
+      object-fit: contain;
+    }
+    .cover-foot {
+      color: var(--c-muted);
+      font-size: 9.5pt;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Voice */
+    .voice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12mm;
+    }
+    .voice-grid h3 { margin-top: 0; }
+    .voice-grid ul { padding-left: 1em; margin: 0; }
+    .voice-grid li { margin-bottom: 0.4em; }
+
+    /* Logo lockup */
+    .lockup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8mm;
+      margin-top: 1em;
+    }
+    .lockup {
+      border: 1px solid color-mix(in oklab, var(--c-fg) 8%, transparent);
+      border-radius: 4mm;
+      padding: 6mm;
+      text-align: center;
+      background: white;
+    }
+    .lockup.dark { background: var(--c-fg); }
+    .lockup img {
+      max-width: 100%;
+      max-height: 40mm;
+      object-fit: contain;
+    }
+    .lockup .label {
+      margin-top: 4mm;
+      font-size: 8.5pt;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+    }
+    .lockup.dark .label { color: color-mix(in oklab, var(--c-bg) 70%, transparent); }
+
+    /* Palette */
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4mm;
+      margin-top: 1em;
+    }
+    .swatch {
+      border: 1px solid color-mix(in oklab, var(--c-fg) 8%, transparent);
+      border-radius: 3mm;
+      overflow: hidden;
+    }
+    .swatch .chip {
+      height: 32mm;
+    }
+    .swatch .info {
+      padding: 4mm;
+      font-size: 9pt;
+    }
+    .swatch .hex {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 9pt;
+      color: var(--c-fg);
+    }
+    .swatch .role {
+      color: var(--c-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 7.5pt;
+      margin-top: 2mm;
+    }
+    .swatch .usage {
+      color: var(--c-muted);
+      font-size: 8.5pt;
+      margin-top: 2mm;
+      line-height: 1.4;
+    }
+
+    /* Typography */
+    .type-card {
+      border: 1px solid color-mix(in oklab, var(--c-fg) 8%, transparent);
+      border-radius: 3mm;
+      padding: 8mm;
+      margin-top: 1em;
+    }
+    .type-card + .type-card { margin-top: 6mm; }
+    .type-card .specimen-display {
+      font-family: var(--font-display);
+      font-size: 36pt;
+      line-height: 1;
+      color: var(--c-primary);
+    }
+    .type-card .specimen-body {
+      font-family: var(--font-body);
+      font-size: 12pt;
+      color: var(--c-fg);
+    }
+    .type-card .label {
+      color: var(--c-muted);
+      font-size: 9pt;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4mm;
+    }
+    .type-card .meta-line {
+      color: var(--c-muted);
+      font-size: 9pt;
+      margin-top: 4mm;
+    }
+
+    /* Identity board */
+    .board {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6mm;
+      margin-top: 1em;
+    }
+    .board figure { margin: 0; }
+    .board img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 2.5mm;
+      border: 1px solid color-mix(in oklab, var(--c-fg) 8%, transparent);
+    }
+    .board figcaption {
+      font-size: 8.5pt;
+      color: var(--c-muted);
+      margin-top: 2mm;
+      letter-spacing: 0.04em;
+    }
+
+    /* Approval badge */
+    .approval {
+      display: inline-flex;
+      align-items: center;
+      gap: 2mm;
+      padding: 2mm 4mm;
+      border-radius: 999px;
+      background: color-mix(in oklab, var(--c-accent) 18%, transparent);
+      color: color-mix(in oklab, var(--c-accent) 70%, var(--c-fg));
+      font-size: 8.5pt;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .approval::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--c-accent);
+    }
+
+    .footer {
+      margin-top: 16mm;
+      padding-top: 4mm;
+      border-top: 1px solid color-mix(in oklab, var(--c-fg) 10%, transparent);
+      color: var(--c-muted);
+      font-size: 8.5pt;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cover -->
+  <section class="cover">
+    <header class="cover-head">
+      <p class="meta">Brand Guidelines</p>
+      <h1>{{name}}</h1>
+      <p class="pitch">{{pitch}}</p>
+    </header>
+
+    <img class="cover-logo" src="{{primaryLogo.colorPath}}" alt="{{name}} primary logo">
+
+    <footer class="cover-foot">
+      <span>{{slug}}</span>
+      {{#if approval.approved}}
+        <span class="approval">Approved · {{approval.approvedAt}}</span>
+      {{else}}
+        <span>Draft · {{approval.primaryPickedAt}}</span>
+      {{/if}}
+      <span>Powered by Higgsfield · gpt_image_2</span>
+    </footer>
+  </section>
+
+  <!-- Voice & Tone -->
+  <section>
+    <p class="meta">01 · Voice &amp; Tone</p>
+    <h2>How {{name}} sounds.</h2>
+    <p>We sound <strong>{{tone.adjectives.[0]}}</strong>, <strong>{{tone.adjectives.[1]}}</strong>, <strong>{{tone.adjectives.[2]}}</strong>. We never sound <em>{{tone.antiAdjective}}</em>.</p>
+
+    <div class="voice-grid">
+      <div>
+        <h3>Do</h3>
+        <ul>
+          {{#each voice.dos}}<li>{{this}}</li>{{/each}}
+        </ul>
+      </div>
+      <div>
+        <h3>Don't</h3>
+        <ul>
+          {{#each voice.donts}}<li>{{this}}</li>{{/each}}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- Logo -->
+  <section>
+    <p class="meta">02 · Logo</p>
+    <h2>The approved mark.</h2>
+    <p>This is the only sanctioned lockup. Variant <strong>{{approval.primaryLogo}}</strong> from the draft set, picked by the founder and used across every surface.</p>
+
+    <div class="lockup-grid">
+      <div class="lockup">
+        <img src="{{primaryLogo.colorPath}}" alt="Primary color logo">
+        <div class="label">Color</div>
+      </div>
+      <div class="lockup">
+        <img src="{{primaryLogo.monoPath}}" alt="Monochrome logo">
+        <div class="label">Mono</div>
+      </div>
+      <div class="lockup dark">
+        <img src="{{primaryLogo.faviconPath}}" alt="Favicon">
+        <div class="label">Favicon · 32px</div>
+      </div>
+    </div>
+
+    <h3>Lockup rules</h3>
+    <ul>
+      <li>Clear space equals the height of the mark on all sides.</li>
+      <li>Minimum size: 24&nbsp;px on screen, 12&nbsp;mm in print.</li>
+      <li>Never stretch, recolor outside the palette, or place on busy imagery without a {{palette.neutralBg.hex}} overlay.</li>
+    </ul>
+  </section>
+
+  <hr class="rule">
+
+  <!-- Palette -->
+  <section>
+    <p class="meta">03 · Color</p>
+    <h2>Five colors. Specific jobs.</h2>
+
+    <div class="palette">
+      {{#each paletteList}}
+        <div class="swatch">
+          <div class="chip" style="background: {{this.hex}};"></div>
+          <div class="info">
+            <div class="hex">{{this.hex}}</div>
+            <div class="role">{{this.role}}</div>
+            <div class="usage">{{this.usage}}</div>
+          </div>
+        </div>
+      {{/each}}
+    </div>
+    <p style="margin-top: 1em; color: var(--c-muted); font-size: 9.5pt;">Every text/background pairing must hit WCAG AA — 4.5:1 for body, 3:1 for large text.</p>
+  </section>
+
+  <hr class="rule">
+
+  <!-- Typography -->
+  <section>
+    <p class="meta">04 · Typography</p>
+    <h2>Display &amp; body.</h2>
+
+    <div class="type-card">
+      <div class="label">Display · {{typography.displayFamily}}</div>
+      <div class="specimen-display">{{name}}</div>
+      <div class="meta-line">Headlines, section titles. Weight 600+.</div>
+    </div>
+
+    <div class="type-card">
+      <div class="label">Body · {{typography.bodyFamily}}</div>
+      <p class="specimen-body">{{pitch}}</p>
+      <div class="meta-line">Paragraphs, UI copy, captions. Weight 400 / 500.</div>
+    </div>
+
+    <p style="margin-top: 1em; color: var(--c-muted); font-size: 9.5pt;">Never mix beyond these two families. Display goes bold; body sits quiet.</p>
+  </section>
+
+  <div class="page-break"></div>
+
+  <!-- Identity board -->
+  <section>
+    <p class="meta">05 · Identity board</p>
+    <h2>The brand in context.</h2>
+    <p>Nine tiles showing how the mark holds up — light surfaces, dark surfaces, mobile, scales, UI system, photography direction, stationery.</p>
+
+    <div class="board">
+      {{#each moodboard}}
+        <figure>
+          <img src="{{this.path}}" alt="{{this.label}}">
+          <figcaption>{{this.label}}</figcaption>
+        </figure>
+      {{/each}}
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- Visual personality -->
+  <section>
+    <p class="meta">06 · Visual personality</p>
+    <h2>If the brand had one paragraph.</h2>
+    <p style="max-width: 130mm;">{{visualPersonality}}</p>
+  </section>
+
+  <footer class="footer">
+    <span>{{name}} · Brand Guidelines v{{guidelinesVersion}}</span>
+    <span>{{slug}}/brand-guidelines.pdf</span>
+    <span>Generated by saas-marketing-validation</span>
+  </footer>
+
+</body>
+</html>

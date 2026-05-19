@@ -8,7 +8,7 @@
 </p>
 
 > Agentic SaaS marketing validation as a **Claude Code plugin**.
-> Brand intake → Higgsfield logo + brand identity board → approval gate → fullscreen-cinematic animated landing page with a waitlist.
+> Brand intake → Higgsfield logo + brand identity board → **brand-guidelines.pdf** → approval gate → fullscreen-cinematic animated landing page with a waitlist.
 
 Install once. In any repo, just say *"I have a SaaS idea"* — the agent runs the whole flow, opinionated for SaaS.
 
@@ -17,11 +17,12 @@ Install once. In any repo, just say *"I have a SaaS idea"* — the agent runs th
 ## What it does
 
 ```
-[1] Brand Intake     →  brands/<slug>/brand.json  +  saas-context.json
-[2] Higgsfield Gen   →  4 logo variants + moodboard + brand-guidelines.md
+[1] Brand Intake     →  brands/<slug>/brand.json + saas-context.json
+[2] Higgsfield Gen   →  3 logo drafts → user picks primary → mono+favicon → 9-tile identity board
+                        → brand-guidelines.pdf  (the shipping deliverable)
 [3] Approval Gate    →  /approve-brand  →  approval.json
 [4] Landing Page     →  sites/<slug>/  (Next.js + Tailwind + Framer Motion + Higgsfield motion)
-                       └─ Waitlist at the bottom, always
+                        └─ Waitlist at the bottom, always
 ```
 
 SaaS-opinionated: copy, sections, pricing-teaser, FAQ, and the waitlist CTA are all tuned for software products.
@@ -36,6 +37,7 @@ SaaS-opinionated: copy, sections, pricing-teaser, FAQ, and the waitlist CTA are 
   claude mcp add --transport http higgsfield https://mcp.higgsfield.ai/mcp
   ```
   Then in Claude Code run `/mcp` and authenticate the Higgsfield server (browser OAuth).
+- **Chrome / Chromium / Edge** — for rendering `brand-guidelines.pdf`. Detected automatically at common install paths; if missing, the plugin tells you exactly how to install. `brew install --cask chromium` works on macOS.
 
 Optional: `npm i -g @higgsfield/cli` if you also want the Higgsfield CLI (`higgsfield auth login`) — not required for the plugin flow.
 
@@ -108,7 +110,8 @@ Then automatic Higgsfield generation, an approval prompt, and finally the landin
 ├── agents/              # subagents that do the heavy work
 ├── commands/            # slash commands (explicit escape hatches)
 ├── hooks/               # session-start hook
-├── templates/           # JSON schemas + landing page template
+├── templates/           # JSON schemas + landing structure + guidelines (md.hbs + html.hbs)
+├── tools/               # html-to-pdf.sh (Chrome/Chromium headless)
 ├── brands/              # runtime brand data (gitignored)
 └── sites/               # generated landing pages (gitignored)
 ```

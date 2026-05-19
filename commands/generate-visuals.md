@@ -13,8 +13,8 @@ Steps:
    - **Phase 2**: `AskUserQuestion` for the user to pick the primary. Write `approval.json.primaryLogo`.
    - **Phase 3**: generate mono + favicon for the picked variant only.
    - **Phase 4**: `media_upload` the picked logo, then generate the 9-tile brand identity board (tiles 01/02/03/06/09 pass the logo as `medias` image input).
-   - Extract palette + type pairings, write `brand-guidelines.md`.
-   - 14 image calls total, all `gpt_image_2`.
+   - **Phase 5**: extract palette + type pairings; write `brand-guidelines.md` (editable source) and `brand-guidelines.html`; render `brand-guidelines.pdf` via `${CLAUDE_PLUGIN_ROOT}/tools/html-to-pdf.sh`. **The PDF is the shipping deliverable.**
+   - 14 image calls total, all `gpt_image_2`. The PDF render adds 0 image calls (Chrome headless).
 5. Write `brands/<slug>/brand-guidelines.md`.
 6. Reply with the asset paths and prompt the user to `/approve-brand` or request targeted changes via `/regen-logo <variant>` / `/regen-moodboard <slot>`.
 
